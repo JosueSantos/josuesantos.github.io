@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172f">
+  <meta name="description" content="Teste sua rapidez de raciocínio no Matematic! Resolva os desafios de cálculo antes que os números cheguem ao chão e supere seu recorde.">
+  <meta name="author" content="Josué Santos">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://josuesantos.github.io/matematic.html">
+
+  <!-- Metadados para compartilhamento (WhatsApp, Facebook, LinkedIn etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Matematic">
+  <meta property="og:title" content="Matematic — Desafio de Cálculo">
+  <meta property="og:description" content="Teste sua rapidez de raciocínio! Resolva os desafios de cálculo, some pontos e supere seu recorde. Você consegue?">
+  <meta property="og:url" content="https://josuesantos.github.io/matematic.html">
+
+  <!-- Metadados para Twitter/X -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Matematic — Desafio de Cálculo">
+  <meta name="twitter:description" content="Teste sua rapidez de raciocínio no Matematic e descubra quantos desafios consegue resolver!">
+
+  <title>Matematic — Desafio de Cálculo</title>
+  <style>
+    :root {
+      --bg: #10172f; --panel: #1b2545; --panel2: #253158;
+      --ink: #f7f8ff; --muted: #aab5d6; --cyan: #5de4e8;
+      --yellow: #ffd45e; --pink: #ff6f91; --green: #69e6a6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh; color: var(--ink);
+      background: radial-gradient(circle at 50% -15%, #354578 0, transparent 42%),
+                  linear-gradient(160deg, #111a36, #0b1023 75%);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+      display: flex; justify-content: center; padding: 16px 14px 24px;
+      overflow-x: hidden;
+    }
+    button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .app {
+      width: min(100%, 440px); min-height: calc(100svh - 32px);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    header { text-align: center; padding: 3px 0 0; transition: all .2s ease; }
+    .app.playing header { padding: 0; }
+    .app.playing .logo { font-size: 1.35rem; letter-spacing: -.7px; text-shadow: 0 2px 0 #bd7b35; }
+    .app.playing .tagline { display: none; }
+    .logo {
+      font-size: clamp(2.3rem, 11vw, 3.2rem); line-height: 1; font-weight: 1000;
+      letter-spacing: -2px; color: var(--yellow);
+      text-shadow: 0 4px 0 #bd7b35, 0 7px 18px #0008;
+    }
+    .logo span { color: var(--cyan); }
+    .tagline { color: var(--muted); margin: 8px 0 0; font-size: .88rem; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat {
+      background: #ffffff0b; border: 1px solid #ffffff17; border-radius: 16px;
+      padding: 9px 13px; text-align: center;
+    }
+    .stat small { display: block; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; }
+    .stat strong { display: block; font-size: 1.45rem; margin-top: 1px; }
+    .game {
+      position: relative; height: clamp(155px, 29svh, 285px); min-height: 155px; flex: 1 1 auto;
+      border-radius: 24px; overflow: hidden; isolation: isolate;
+      border: 2px solid #ffffff20;
+      background: linear-gradient(180deg, #24345e 0%, #1a2850 60%, #15203f 100%);
+      box-shadow: inset 0 0 35px #07102788, 0 12px 30px #0003;
+    }
+    .game::before, .game::after {
+      content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+      background: #ffffff08;
+    }
+    .game::before { width: 180px; height: 180px; top: 30px; right: -80px; }
+    .game::after { width: 120px; height: 120px; bottom: -55px; left: -35px; }
+    .game-top { position: absolute; top: 13px; left: 15px; right: 15px; display: flex; justify-content: space-between; color: #d5def9; font-size: .75rem; }
+    .target {
+      position: absolute; left: 50%; top: 0; transform: translate(-50%, -100%);
+      width: 86px; height: 86px; border-radius: 25px;
+      display: grid; place-items: center; font-size: 2rem; font-weight: 950;
+      color: #19213e; background: linear-gradient(145deg, #fff18a, #ffbd4c);
+      border: 4px solid #fff5c8; box-shadow: 0 8px 0 #b77932, 0 10px 22px #0005;
+      z-index: 2; will-change: top;
+    }
+    .target.negative { background: linear-gradient(145deg, #ffa3b6, #ff668d); border-color: #ffd4dd; box-shadow: 0 8px 0 #b74467, 0 10px 22px #0005; }
+    .target.hidden { display: none; }
+    .lane-line { position: absolute; top: 20%; bottom: 0; left: 50%; border-left: 2px dashed #ffffff13; }
+    .floor { position: absolute; bottom: 0; left: 0; right: 0; height: 9px; background: linear-gradient(90deg, var(--cyan), #8e8bff, var(--pink)); opacity: .85; }
+    .progress-track { position: absolute; bottom: 9px; left: 0; right: 0; height: 4px; background: #ffffff15; }
+    .progress-fill { height: 100%; width: 0; background: var(--yellow); }
+    .overlay {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      overflow-y: auto; overscroll-behavior: contain;
+      text-align: center; background: #080d1de8; backdrop-filter: blur(9px); z-index: 1000;
+    }
+    .overlay.hidden { display: none; }
+    .overlay-card {
+      width: min(100%, 390px); min-width: 0; margin: auto; padding: 24px 20px;
+      border: 1px solid #ffffff20; border-radius: 25px;
+      background: linear-gradient(160deg, #25345e, #17213f);
+      box-shadow: 0 24px 70px #0009, inset 0 1px #ffffff12;
+    }
+    .overlay-emoji { font-size: 2.8rem; }
+    .overlay-best {
+      display: inline-block; margin: 4px 0 14px; padding: 7px 13px;
+      border-radius: 999px; color: var(--yellow); background: #ffffff12;
+      border: 1px solid #ffffff20; font-size: .82rem; font-weight: 850;
+    }
+    .overlay-card.record-breaking {
+      border-color: #ffd45eaa;
+      box-shadow: 0 0 0 3px #ffd45e22, 0 0 45px #ffd45e55, 0 24px 70px #0009;
+      animation: record-pop .65s ease both;
+    }
+    .overlay-card.record-breaking .overlay-emoji { animation: record-bounce .8s ease-in-out infinite alternate; }
+    @keyframes record-pop { 0% { transform: scale(.88); } 70% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    @keyframes record-bounce { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-7px) rotate(8deg); } }
+    .final-equation {
+      display: none; margin: 16px 0; padding: 15px 10px; border-radius: 16px;
+      background: #ffffff0d; border: 1px solid #ffffff20;
+      color: var(--yellow); font-size: clamp(1.55rem, 7vw, 2.15rem); font-weight: 950;
+      letter-spacing: -.5px; overflow-wrap: anywhere;
+    }
+    .final-equation.visible { display: block; }
+    .overlay h2 { font-size: clamp(1.2rem, 5vw, 1.55rem); margin: 7px 0; }
+    .overlay p { color: #d2daf2; font-size: clamp(.78rem, 3.2vw, .9rem); line-height: 1.45; margin: 0 0 14px; }
+    .primary {
+      display: block; width: 100%; min-width: 0; min-height: 48px; border-radius: 16px; padding: 13px 16px; font-weight: 900; white-space: normal; overflow-wrap: anywhere;
+      color: #19213e; background: linear-gradient(135deg, var(--yellow), #ffad50);
+      box-shadow: 0 5px 0 #b97935; transition: transform .1s, box-shadow .1s;
+    }
+    .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #b97935; }
+    .share-button {
+      display: block; width: 100%; min-height: 46px; margin-top: 11px;
+      padding: 11px 16px; border-radius: 15px; color: #102b25;
+      background: linear-gradient(135deg, #69e6a6, #38c98a);
+      box-shadow: 0 5px 0 #23875c; font-weight: 900;
+    }
+    .share-button:active { transform: translateY(3px); box-shadow: 0 2px 0 #23875c; }
+    .share-button.hidden { display: none; }
+    .equation {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px;
+      background: #ffffff0b; border: 1px solid #ffffff17; border-radius: 18px; padding: 11px;
+    }
+    .number-box { min-width: 0; text-align: center; }
+    .number-box small { display: block; color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .8px; }
+    .number-box strong { display: block; font-size: clamp(1.65rem, 8vw, 2.15rem); line-height: 1.2; overflow-wrap: anywhere; }
+    .number-box.answer strong { color: var(--cyan); }
+    .operator { text-align: center; color: var(--yellow); font-size: 1.5rem; font-weight: 900; }
+    .feedback { min-height: 20px; text-align: center; color: var(--muted); font-size: .8rem; font-weight: 700; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--pink); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .key {
+      min-height: 40px; border-radius: 13px; color: var(--ink); font-size: 1.12rem; font-weight: 850;
+      background: linear-gradient(180deg, #2a385f, #202d50); border: 1px solid #ffffff13;
+      box-shadow: 0 4px 0 #111a34; transition: transform .08s, background .12s;
+    }
+    .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #111a34; background: #354775; }
+    .key.utility { color: var(--yellow); font-size: .9rem; }
+    .key.zero { grid-column: 2; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .action {
+      min-height: 43px; border-radius: 14px; font-weight: 950; font-size: .94rem;
+      color: #14203a; background: var(--cyan); box-shadow: 0 5px 0 #26999e;
+    }
+    .action:active { transform: translateY(3px); box-shadow: 0 2px 0 #26999e; }
+    .action.clear { color: #fff; background: #465477; box-shadow: 0 5px 0 #293653; }
+    .action:disabled, .key:disabled { opacity: .45; cursor: not-allowed; }
+    .hint { text-align: center; color: #8592b8; font-size: .72rem; margin: -2px 0 0; }
+    .shake { animation: shake .28s ease; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+    .flash { animation: flash .35s ease; }
+    @keyframes flash { 0%,100% { color: var(--cyan); } 50% { color: var(--pink); } }
+    @media (min-height: 780px) {
+      .app { gap: 11px; }
+      .app.playing .game { max-height: 340px; }
+      .key { min-height: 44px; }
+    }
+    @media (max-height: 720px) {
+      body { padding-top: 8px; padding-bottom: 8px; }
+      .app { min-height: calc(100svh - 16px); gap: 6px; }
+      .logo { font-size: 2rem; }
+      .game { min-height: 130px; }
+      .equation { padding: 7px; }
+      .key { min-height: 35px; }
+      .action { min-height: 38px; }
+      .hint { font-size: .66rem; }
+      .overlay { padding: 8px; }
+      .overlay-emoji { font-size: 2.1rem; }
+      .overlay p { margin-bottom: 10px; }
+      .primary { min-height: 44px; padding: 10px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">MATE<span>MAT</span>IC</div>
+      <p class="tagline">Pense rápido. Some certo. Continue!</p>
+    </header>
+
+    <section class="stats" aria-label="Pontuação">
+      <div class="stat"><small>Pontuação</small><strong id="score">0</strong></div>
+      <div class="stat"><small>Recorde</small><strong id="best">0</strong></div>
+    </section>
+
+    <section class="game" id="game" aria-label="Área do desafio">
+      <div class="game-top"><span>DESAFIO EM QUEDA</span><span id="timerLabel">Prepare-se!</span></div>
+      <div class="lane-line"></div>
+      <div class="target hidden" id="target">+0</div>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+      <div class="floor"></div>
+    </section>
+
+    <section class="equation" aria-label="Conta atual">
+      <div class="number-box"><small>Total anterior</small><strong id="previous">0</strong></div>
+      <div class="number-box answer"><small>Sua resposta</small><strong id="typed">—</strong></div>
+    </section>
+
+    <div class="feedback" id="feedback" aria-live="polite">Digite o resultado usando o teclado.</div>
+
+    <section class="keypad" aria-label="Teclado numérico">
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+      <button class="key utility" data-key="sign">+/−</button><button class="key zero" data-key="0">0</button><button class="key utility" data-key="back">⌫</button>
+    </section>
+
+    <section class="actions">
+      <button class="action" id="maticBtn" disabled>MATIC ✓</button>
+      <button class="action clear" id="clearBtn" disabled>LIMPAR ↺</button>
+    </section>
+    <p class="hint">Dica: você pode usar também o teclado do seu aparelho.</p>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-card" id="overlayCard" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+      <div class="overlay-emoji" id="overlayEmoji">🧠✨</div>
+      <h2 id="overlayTitle">Vamos jogar?</h2>
+      <p id="overlayText">Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!</p>
+      <div class="overlay-best" id="overlayBest">🏆 Recorde: 0 acertos</div>
+      <div class="final-equation" id="finalEquation" aria-label="Soma final"></div>
+      <button class="primary" id="startBtn">INICIAR</button>
+      <button class="share-button hidden" id="shareBtn" type="button">📣 COMPARTILHAR RESULTADO</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const app = document.querySelector('.app');
+      const scoreEl = $('score'), bestEl = $('best'), previousEl = $('previous');
+      const typedEl = $('typed'), targetEl = $('target'), progressEl = $('progress');
+      const timerLabel = $('timerLabel'), feedbackEl = $('feedback');
+      const overlay = $('overlay'), startBtn = $('startBtn'), shareBtn = $('shareBtn');
+      const maticBtn = $('maticBtn'), clearBtn = $('clearBtn');
+      const STORAGE_KEY = 'matematic_best_v1';
+
+      let score = 0, best = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      let total = 0, typed = '', active = false, currentNumber = 0;
+      let brokeRecord = false;
+
+      const pointMessages = [
+        'Muito bem! Mais um ponto! 🎉', 'Mandou bem! Continue assim! 🚀',
+        'Outro ponto na conta! 💪', 'Parabéns! Você acertou! 🌟',
+        'Mais um! Você está voando! ✨', 'Boa! Cálculo afiado! 🧠',
+        'Acertou em cheio! +1! 🎯', 'Sensacional! Siga em frente! 🔥',
+        'Isso aí! Mais um acerto! 🙌', 'Excelente! Não pare agora! 💫',
+        'Ponto garantido! Você consegue! 😎', 'Show! Sua sequência continua! 🏅',
+        'Muito bom! Mais um desafio vencido! 🎊', 'É isso! Some mais um! ➕',
+        'Arrasou! Seu raciocínio está rápido! ⚡', 'Boa demais! +1 acerto! 💚',
+        'Você está brilhando! Continue! 🌟', 'Mais um ponto! Que beleza! 🎈',
+        'Perfeito! Partiu próximo desafio! 🚀', 'Aí sim! Você está impossível! 🏆'
+      ];
+      const finalMessages = [
+        'Boa partida! Cada tentativa deixa você melhor. 💪',
+        'Fim de jogo! Você foi longe — tente superar essa marca!',
+        'Mandou bem! Que tal mais uma rodada?',
+        'Você está evoluindo! Volte para buscar mais pontos. 🌟',
+        'Desafio concluído! Seu próximo recorde está esperando.',
+        'Foi por pouco! Na próxima você vai ainda mais longe!',
+        'Parabéns pela dedicação! Bora tentar de novo?',
+        'Mais uma partida para a conta. Continue treinando! 🧠',
+        'Você encarou o desafio! Agora é hora de superar sua marca.',
+        'Boa! Cada acerto conta. Tente mais uma vez!',
+        'O importante é continuar praticando. Você consegue!',
+        'Partida encerrada! Prepare os dedos para a revanche.',
+        'Você tem potencial! Vamos buscar uma pontuação maior?',
+        'Muito bem por chegar até aqui! Não desista!',
+        'Desafio finalizado! Que venha a próxima tentativa!',
+        'Seu raciocínio está ficando cada vez mais rápido!',
+        'Valeu pela partida! Topa tentar bater seu recorde?',
+        'Você fez bonito! A próxima rodada pode ser ainda melhor.',
+        'Fim da rodada! Respire e venha com tudo novamente.',
+        'Continue praticando: cada partida é uma nova chance! ✨'
+      ];
+      const recordMessages = [
+        'NOVO RECORDE! Você simplesmente destruiu sua marca! 🏆🔥',
+        'UAU! RECORDISTA! Essa pontuação foi incrível! 🎉',
+        'QUE JOGADA! Você superou seu recorde! É CAMPEÃO! 🥇',
+        'NOVO RECORDE DESBLOQUEADO! Pode comemorar! 🚀',
+        'ABSURDO! Você foi além e fez história no Matematic! 🌟',
+        'É RECORDE!!! Seu raciocínio está pegando fogo! 🔥',
+        'PARABÉNS, GÊNIO! Uma nova marca para chamar de sua! 🧠🏆',
+        'VOCÊ CONSEGUIU! Recorde novo e motivo de sobra para comemorar! 🎊',
+        'INCRÍVEL! Ninguém segura você hoje! Novo recorde! 💥',
+        'SUBIU DE NÍVEL! Você bateu sua melhor pontuação! 🕹️',
+        'QUE ORGULHO! Seu novo recorde merece aplausos! 👏',
+        'RECORDE HISTÓRICO! Você está imparável! ⚡',
+        'MISSÃO CUMPRIDA! Uma pontuação ainda maior! 🏅',
+        'BRILHOU! Você deixou seu antigo recorde para trás! ✨',
+        'É PRA COMEMORAR! Novo recorde no Matematic! 🥳',
+        'VOCÊ É BRABO! Mais uma marca superada! 💪',
+        'ESPETACULAR! Hoje você fez uma partida memorável! 🎆',
+        'O TOPO É SEU! Novo recorde conquistado! 👑',
+        'MANDOU DEMAIS! Você elevou o nível do jogo! 🚀',
+        'CAMPEÃO! Seu nome está no topo do seu próprio ranking! 🏆'
+      ];
+      const randomMessage = (messages) => messages[Math.floor(Math.random() * messages.length)];
+      let startedAt = 0, duration = 0, animationId = 0, lastSecond = -1;
+
+      bestEl.textContent = best;
+      const updateOverlayBest = () => {
+        $('overlayBest').textContent = `🏆 Recorde: ${best} ${best === 1 ? 'acerto' : 'acertos'}`;
+      };
+      updateOverlayBest();
+      const setFeedback = (message, kind = '') => {
+        feedbackEl.textContent = message;
+        feedbackEl.className = 'feedback' + (kind ? ' ' + kind : '');
+      };
+      const updateAnswer = () => { typedEl.textContent = typed === '' ? '—' : typed; };
+      const setControls = (enabled) => {
+        maticBtn.disabled = !enabled;
+        clearBtn.disabled = !enabled;
+        document.querySelectorAll('.key').forEach(k => k.disabled = !enabled);
+      };
+      const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      function startGame() {
+        cancelAnimationFrame(animationId);
+        app.classList.add('playing');
+        score = 0; total = 0; typed = ''; brokeRecord = false;
+        scoreEl.textContent = '0'; previousEl.textContent = '0'; updateAnswer();
+        $('overlayEmoji').textContent = '🚀';
+        $('overlayCard').classList.remove('record-breaking');
+        $('overlayTitle').textContent = 'Vamos jogar?';
+        $('overlayText').textContent = 'Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!';
+        updateOverlayBest();
+        shareBtn.classList.add('hidden');
+        $('finalEquation').classList.remove('visible');
+        overlay.classList.add('hidden');
+        setControls(true);
+        setFeedback('Boa sorte! Resolva antes que o número chegue ao chão.');
+        spawnNumber();
+      }
+
+      function spawnNumber() {
+        // Cada acerto inicia automaticamente uma nova rodada.
+        // A partida só termina quando o número atual chega ao chão.
+        active = true;
+        currentNumber = randomInt(-100, 100);
+        duration = randomInt(10000, 60000);
+        startedAt = performance.now();
+        lastSecond = -1;
+        typed = '';
+        updateAnswer();
+        targetEl.textContent = currentNumber > 0 ? '+' + currentNumber : String(currentNumber);
+        targetEl.classList.toggle('negative', currentNumber < 0);
+        targetEl.classList.remove('hidden', 'shake');
+        targetEl.style.top = '0%';
+        progressEl.style.width = '0%';
+        timerLabel.textContent = (duration / 1000).toFixed(0) + 's';
+        animationId = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (!active) return;
+        const elapsed = now - startedAt;
+        const fraction = Math.min(elapsed / duration, 1);
+        const gameHeight = $('game').clientHeight;
+        const targetHeight = targetEl.offsetHeight;
+        const travel = gameHeight - targetHeight - 10;
+        targetEl.style.top = (targetHeight + fraction * travel) + 'px';
+        progressEl.style.width = (fraction * 100) + '%';
+        const secondsLeft = Math.max(0, Math.ceil((duration - elapsed) / 1000));
+        if (secondsLeft !== lastSecond) {
+          timerLabel.textContent = secondsLeft + 's';
+          lastSecond = secondsLeft;
+        }
+        if (fraction >= 1) {
+          gameOver('O número chegou ao chão!');
+          return;
+        }
+        animationId = requestAnimationFrame(tick);
+      }
+
+      function submitAnswer() {
+        if (!active || typed === '' || typed === '-') {
+          setFeedback('Digite um resultado primeiro.', 'bad');
+          return;
+        }
+        const expected = total + currentNumber;
+        if (Number(typed) !== expected) {
+          targetEl.classList.remove('shake');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('shake');
+          setFeedback('Quase! Confira a soma e tente novamente.', 'bad');
+          return;
+        }
+        total = expected;
+        score++;
+        scoreEl.textContent = score;
+        previousEl.textContent = total;
+        typed = '';
+        updateAnswer();
+        setFeedback(randomMessage(pointMessages), 'good');
+        targetEl.classList.add('flash');
+        active = false;
+        cancelAnimationFrame(animationId);
+        targetEl.classList.add('hidden');
+        progressEl.style.width = '0%';
+        timerLabel.textContent = 'Acertou!';
+        if (score > best) {
+          best = score;
+          brokeRecord = true;
+          bestEl.textContent = best;
+          localStorage.setItem(STORAGE_KEY, String(best));
+          updateOverlayBest();
+        }
+        window.setTimeout(() => {
+          targetEl.classList.remove('flash');
+          if (!overlay.classList.contains('hidden')) return;
+          spawnNumber();
+        }, 420);
+      }
+
+      function gameOver(message) {
+        active = false;
+        cancelAnimationFrame(animationId);
+        setControls(false);
+        targetEl.classList.add('hidden');
+        timerLabel.textContent = 'Fim de jogo';
+        const card = $('overlayCard');
+        card.classList.toggle('record-breaking', brokeRecord);
+        $('overlayEmoji').textContent = brokeRecord ? '🎆🏆🎉' : '💫';
+        $('overlayTitle').textContent = brokeRecord ? 'NOVO RECORDE!' : 'Fim de jogo!';
+        const finalTotal = total + currentNumber;
+        const closingMessage = brokeRecord ? randomMessage(recordMessages) : randomMessage(finalMessages);
+        $('overlayText').textContent = `${closingMessage} Você fez ${score} ${score === 1 ? 'acerto' : 'acertos'}. Veja a soma da última rodada:`;
+        const sign = currentNumber < 0 ? '−' : '+';
+        $('finalEquation').textContent = `${total} ${sign} ${Math.abs(currentNumber)} = ${finalTotal}`;
+        $('finalEquation').classList.add('visible');
+        updateOverlayBest();
+        startBtn.textContent = 'JOGAR NOVAMENTE';
+        shareBtn.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+        app.classList.remove('playing');
+        setFeedback(brokeRecord ? 'NOVO RECORDE! Você foi incrível! 🏆' : 'Tente mais uma vez. Você consegue!', 'bad');
+      }
+
+      async function shareResult() {
+        const gameUrl = 'https://josuesantos.github.io/matematic.html';
+        const scoreText = `🧠 Fiz ${score} ${score === 1 ? 'acerto' : 'acertos'} no Matematic! Você consegue superar minha pontuação?`;
+        const shareData = {
+          title: 'Meu resultado no Matematic',
+          text: scoreText,
+          url: gameUrl
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+          } catch (error) {
+            // O usuário pode simplesmente cancelar o compartilhamento.
+            if (error.name !== 'AbortError') {
+              window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\\n' + gameUrl), '_blank', 'noopener');
+            }
+          }
+        } else {
+          // Fallback para navegadores sem suporte à API de compartilhamento.
+          window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\\n' + gameUrl), '_blank', 'noopener');
+        }
+      }
+
+      function appendKey(key) {
+        if (!active) return;
+        if (key === 'back') typed = typed.slice(0, -1);
+        else if (key === 'sign') {
+          if (typed.startsWith('-')) typed = typed.slice(1);
+          else typed = '-' + typed;
+        } else if (/^\d$/.test(key)) {
+          if (typed.length >= 6) return;
+          if (typed === '0') typed = key;
+          else if (typed === '-0') typed = '-' + key;
+          else typed += key;
+        }
+        updateAnswer();
+      }
+
+      document.querySelectorAll('.key').forEach(button =>
+        button.addEventListener('click', () => appendKey(button.dataset.key))
+      );
+      maticBtn.addEventListener('click', submitAnswer);
+      clearBtn.addEventListener('click', () => { typed = ''; updateAnswer(); setFeedback('Resposta apagada.'); });
+      startBtn.addEventListener('click', startGame);
+      shareBtn.addEventListener('click', shareResult);
+      document.addEventListener('keydown', (event) => {
+        if (event.key >= '0' && event.key <= '9') appendKey(event.key);
+        else if (event.key === '-') appendKey('sign');
+        else if (event.key === 'Backspace') appendKey('back');
+        else if (event.key === 'Enter') submitAnswer();
+        else if (event.key === 'Escape') { typed = ''; updateAnswer(); }
+      });
+      setControls(false);
+    })();
+  </script>
+</body>
+</html>
