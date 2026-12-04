@@ -290,7 +290,7 @@
       const RECORD_OWNER_KEY = 'matematic_best_owner_v1';
       const PLAYER_NAME_KEY = 'matematic_player_name_v1';
 
-      let score = 0, best = Math.max(0, Number(localStorage.getItem(STORAGE_KEY) || 0));
+      let score = 0, personalBest = Math.max(0, Number(localStorage.getItem(STORAGE_KEY) || 0));
       let total = 0, typed = '', active = false, currentNumber = 0;
       let brokeRecord = false;
       let bestOwner = localStorage.getItem(RECORD_OWNER_KEY) || '';
@@ -373,23 +373,27 @@
         }
       }
 
+      const currentBestDisplay = () =>
+        activeChallenge && !wonChallenge && !challengeDecisionPending
+          ? activeChallenge.score
+          : personalBest;
       const updateBestDisplay = () => {
-        bestEl.textContent = best;
-        const context = bestOwner || (activeChallenge
-          ? `Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
-          : '');
+        bestEl.textContent = currentBestDisplay();
+        const context = activeChallenge && !wonChallenge
+          ? `Desafio de ${activeChallenge.name}`
+          : bestOwner;
         $('bestContext').textContent = context;
       };
       const saveBest = (value, owner = '') => {
-        best = value;
+        personalBest = value;
         bestOwner = owner;
-        localStorage.setItem(STORAGE_KEY, String(best));
+        localStorage.setItem(STORAGE_KEY, String(personalBest));
         localStorage.setItem(RECORD_OWNER_KEY, bestOwner);
         updateBestDisplay();
         updateOverlayBest();
       };
       const updateOverlayBest = () => {
-        const record = `🏆 Recorde: ${best} ${best === 1 ? 'acerto' : 'acertos'}`;
+        const record = `🏆 Recorde pessoal: ${personalBest} ${personalBest === 1 ? 'acerto' : 'acertos'}`;
         const challenge = activeChallenge
           ? ` · Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
           : '';
@@ -418,6 +422,7 @@
         $('overlayCard').classList.remove('record-breaking');
         $('overlayTitle').textContent = 'Vamos jogar?';
         $('overlayText').textContent = 'Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!';
+        updateBestDisplay();
         updateOverlayBest();
         shareBtn.classList.add('hidden');
         shareForm.hidden = true;
@@ -495,11 +500,14 @@
         targetEl.classList.add('hidden');
         progressEl.style.width = '0%';
         timerLabel.textContent = 'Acertou!';
-        if (score > best) {
+        if (score > personalBest) {
           brokeRecord = true;
           saveBest(score, playerName);
         }
-        if (activeChallenge && score > activeChallenge.score) wonChallenge = true;
+        if (activeChallenge && score > activeChallenge.score) {
+          wonChallenge = true;
+          updateBestDisplay();
+        }
         window.setTimeout(() => {
           targetEl.classList.remove('flash');
           if (!overlay.classList.contains('hidden')) return;
@@ -549,9 +557,9 @@
         gameUrl.hash = '';
         gameUrl.searchParams.set('desafio', encodeChallenge({ name, score }));
         const victoryMessage = activeChallenge && wonChallenge
-          ? ` Consegui vencer o desafio de ${activeChallenge.name}!`
+          ? ` e venci o desafio de ${activeChallenge.name}!`
           : '';
-        const scoreText = `\u{1F9E0} Fiz ${score} ${score === 1 ? 'acerto' : 'acertos'} no Matematic!${victoryMessage} Você consegue superar minha pontuação?`;
+        const scoreText = `\u{1F9E0} Eu, ${name}, fiz ${score} ${score === 1 ? 'acerto' : 'acertos'} no Matematic${victoryMessage}! Você consegue superar minha pontuação?`;
         const shareData = {
           title: 'Meu resultado no Matematic',
           text: scoreText,
@@ -580,22 +588,23 @@
       function configureIncomingChallenge() {
         if (!incomingChallenge) return;
         activeChallenge = incomingChallenge;
-        if (best >= incomingChallenge.score) {
+        if (personalBest >= incomingChallenge.score) {
           challengeDecisionPending = true;
+          updateBestDisplay();
           $('overlayEmoji').textContent = '🤔';
           $('overlayTitle').textContent = 'Um desafio para você!';
           $('overlayText').textContent =
-            `${incomingChallenge.name} fez ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}. Seu recorde é ${best}. Deseja aceitar o desafio ou manter seu recorde?`;
+            `${incomingChallenge.name} fez ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}. Seu recorde pessoal é ${personalBest}. Deseja aceitar o desafio ou manter seu recorde?`;
           startBtn.textContent = 'ACEITAR DESAFIO';
           keepRecordBtn.classList.remove('hidden');
           updateOverlayBest();
           return;
         }
 
-        saveBest(incomingChallenge.score, `Desafio de ${incomingChallenge.name}`);
+        updateBestDisplay();
         $('overlayTitle').textContent = 'Desafio recebido!';
         $('overlayText').textContent =
-          `Seu recorde agora é o desafio de ${incomingChallenge.name}, com ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}. Supere essa pontuação!`;
+          `Seu recorde pessoal de ${personalBest} ${personalBest === 1 ? 'acerto' : 'acertos'} foi mantido. Supere o desafio de ${incomingChallenge.name}, com ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}!`;
         updateOverlayBest();
       }
 
@@ -622,6 +631,7 @@
       startBtn.addEventListener('click', () => {
         challengeDecisionPending = false;
         keepRecordBtn.classList.add('hidden');
+        updateBestDisplay();
         startGame();
       });
       keepRecordBtn.addEventListener('click', () => {
@@ -629,6 +639,7 @@
         activeChallenge = null;
         incomingChallenge = null;
         keepRecordBtn.classList.add('hidden');
+        updateBestDisplay();
         $('overlayEmoji').textContent = '🧠✨';
         $('overlayTitle').textContent = 'Vamos jogar?';
         $('overlayText').textContent = 'Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!';
