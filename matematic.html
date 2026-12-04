@@ -63,6 +63,7 @@
     }
     .stat small { display: block; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; }
     .stat strong { display: block; font-size: 1.45rem; margin-top: 1px; }
+    .stat-context { min-height: 1em; margin-top: 3px; color: var(--muted); font-size: .68rem; }
     .game {
       position: relative; height: clamp(155px, 29svh, 285px); min-height: 155px; flex: 1 1 auto;
       border-radius: 24px; overflow: hidden; isolation: isolate;
@@ -141,6 +142,21 @@
     }
     .share-button:active { transform: translateY(3px); box-shadow: 0 2px 0 #23875c; }
     .share-button.hidden { display: none; }
+    .share-form[hidden], .overlay-action.hidden { display: none; }
+    .share-form { margin-top: 12px; text-align: left; }
+    .share-form label { display: block; margin-bottom: 6px; color: #d2daf2; font-size: .82rem; font-weight: 800; }
+    .share-form input {
+      display: block; width: 100%; min-height: 46px; padding: 10px 12px;
+      border: 2px solid #ffffff30; border-radius: 12px; color: var(--ink);
+      background: #10172f; font: inherit;
+    }
+    .share-form input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .share-form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .share-form-actions button, .overlay-action {
+      min-height: 44px; padding: 10px 12px; border-radius: 13px; font-weight: 900;
+    }
+    .share-submit, .overlay-action { color: #19213e; background: var(--yellow); }
+    .share-cancel, .overlay-action.secondary { color: var(--ink); background: #465477; }
     .equation {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px;
       background: #ffffff0b; border: 1px solid #ffffff17; border-radius: 18px; padding: 11px;
@@ -206,7 +222,7 @@
 
     <section class="stats" aria-label="Pontuação">
       <div class="stat"><small>Pontuação</small><strong id="score">0</strong></div>
-      <div class="stat"><small>Recorde</small><strong id="best">0</strong></div>
+      <div class="stat"><small>Recorde</small><strong id="best">0</strong><div class="stat-context" id="bestContext"></div></div>
     </section>
 
     <section class="game" id="game" aria-label="Área do desafio">
@@ -247,6 +263,15 @@
       <div class="final-equation" id="finalEquation" aria-label="Soma final"></div>
       <button class="primary" id="startBtn">INICIAR</button>
       <button class="share-button hidden" id="shareBtn" type="button">📣 COMPARTILHAR RESULTADO</button>
+      <button class="overlay-action secondary hidden" id="keepRecordBtn" type="button">MANTER MEU RECORDE</button>
+      <form class="share-form" id="shareForm" hidden>
+        <label for="playerNameInput">Seu nome para o desafio</label>
+        <input id="playerNameInput" name="playerName" type="text" maxlength="40" autocomplete="name" required>
+        <div class="share-form-actions">
+          <button class="share-submit" type="submit">COMPARTILHAR</button>
+          <button class="share-cancel" id="cancelShareBtn" type="button">CANCELAR</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -258,12 +283,20 @@
       const typedEl = $('typed'), targetEl = $('target'), progressEl = $('progress');
       const timerLabel = $('timerLabel'), feedbackEl = $('feedback');
       const overlay = $('overlay'), startBtn = $('startBtn'), shareBtn = $('shareBtn');
+      const shareForm = $('shareForm'), playerNameInput = $('playerNameInput');
       const maticBtn = $('maticBtn'), clearBtn = $('clearBtn');
+      const keepRecordBtn = $('keepRecordBtn');
       const STORAGE_KEY = 'matematic_best_v1';
+      const RECORD_OWNER_KEY = 'matematic_best_owner_v1';
+      const PLAYER_NAME_KEY = 'matematic_player_name_v1';
 
-      let score = 0, best = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      let score = 0, best = Math.max(0, Number(localStorage.getItem(STORAGE_KEY) || 0));
       let total = 0, typed = '', active = false, currentNumber = 0;
       let brokeRecord = false;
+      let bestOwner = localStorage.getItem(RECORD_OWNER_KEY) || '';
+      let playerName = localStorage.getItem(PLAYER_NAME_KEY) || '';
+      let incomingChallenge = readIncomingChallenge();
+      let activeChallenge = null, wonChallenge = false, challengeDecisionPending = false;
 
       const pointMessages = [
         'Muito bem! Mais um ponto! 🎉', 'Mandou bem! Continue assim! 🚀',
@@ -324,10 +357,45 @@
       const randomMessage = (messages) => messages[Math.floor(Math.random() * messages.length)];
       let startedAt = 0, duration = 0, animationId = 0, lastSecond = -1;
 
-      bestEl.textContent = best;
-      const updateOverlayBest = () => {
-        $('overlayBest').textContent = `🏆 Recorde: ${best} ${best === 1 ? 'acerto' : 'acertos'}`;
+      function readIncomingChallenge() {
+        const encoded = new URLSearchParams(window.location.search).get('desafio');
+        if (!encoded) return null;
+        try {
+          const binary = atob(encoded);
+          const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+          const challenge = JSON.parse(new TextDecoder().decode(bytes));
+          if (typeof challenge.name !== 'string' || typeof challenge.score !== 'number' ||
+              !Number.isSafeInteger(challenge.score) || challenge.score < 0) return null;
+          const name = challenge.name.trim().slice(0, 40);
+          return name ? { name, score: challenge.score } : null;
+        } catch {
+          return null;
+        }
+      }
+
+      const updateBestDisplay = () => {
+        bestEl.textContent = best;
+        const context = bestOwner || (activeChallenge
+          ? `Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
+          : '');
+        $('bestContext').textContent = context;
       };
+      const saveBest = (value, owner = '') => {
+        best = value;
+        bestOwner = owner;
+        localStorage.setItem(STORAGE_KEY, String(best));
+        localStorage.setItem(RECORD_OWNER_KEY, bestOwner);
+        updateBestDisplay();
+        updateOverlayBest();
+      };
+      const updateOverlayBest = () => {
+        const record = `🏆 Recorde: ${best} ${best === 1 ? 'acerto' : 'acertos'}`;
+        const challenge = activeChallenge
+          ? ` · Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
+          : '';
+        $('overlayBest').textContent = record + challenge;
+      };
+      updateBestDisplay();
       updateOverlayBest();
       const setFeedback = (message, kind = '') => {
         feedbackEl.textContent = message;
@@ -344,7 +412,7 @@
       function startGame() {
         cancelAnimationFrame(animationId);
         app.classList.add('playing');
-        score = 0; total = 0; typed = ''; brokeRecord = false;
+        score = 0; total = 0; typed = ''; brokeRecord = false; wonChallenge = false;
         scoreEl.textContent = '0'; previousEl.textContent = '0'; updateAnswer();
         $('overlayEmoji').textContent = '🚀';
         $('overlayCard').classList.remove('record-breaking');
@@ -352,6 +420,8 @@
         $('overlayText').textContent = 'Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!';
         updateOverlayBest();
         shareBtn.classList.add('hidden');
+        shareForm.hidden = true;
+        keepRecordBtn.classList.add('hidden');
         $('finalEquation').classList.remove('visible');
         overlay.classList.add('hidden');
         setControls(true);
@@ -426,12 +496,10 @@
         progressEl.style.width = '0%';
         timerLabel.textContent = 'Acertou!';
         if (score > best) {
-          best = score;
           brokeRecord = true;
-          bestEl.textContent = best;
-          localStorage.setItem(STORAGE_KEY, String(best));
-          updateOverlayBest();
+          saveBest(score, playerName);
         }
+        if (activeChallenge && score > activeChallenge.score) wonChallenge = true;
         window.setTimeout(() => {
           targetEl.classList.remove('flash');
           if (!overlay.classList.contains('hidden')) return;
@@ -447,44 +515,88 @@
         timerLabel.textContent = 'Fim de jogo';
         const card = $('overlayCard');
         card.classList.toggle('record-breaking', brokeRecord);
-        $('overlayEmoji').textContent = brokeRecord ? '🎆🏆🎉' : '💫';
-        $('overlayTitle').textContent = brokeRecord ? 'NOVO RECORDE!' : 'Fim de jogo!';
+        const challengeWon = Boolean(activeChallenge && wonChallenge);
+        $('overlayEmoji').textContent = challengeWon ? '🏆🎉' : brokeRecord ? '🎆🏆🎉' : '💫';
+        $('overlayTitle').textContent = challengeWon ? 'DESAFIO VENCIDO!' : brokeRecord ? 'NOVO RECORDE!' : 'Fim de jogo!';
         const finalTotal = total + currentNumber;
         const closingMessage = brokeRecord ? randomMessage(recordMessages) : randomMessage(finalMessages);
-        $('overlayText').textContent = `${closingMessage} Você fez ${score} ${score === 1 ? 'acerto' : 'acertos'}. Veja a soma da última rodada:`;
+        const playerGreeting = playerName ? `${playerName}! ` : '';
+        const resultMessage = challengeWon
+          ? `Parabéns, você venceu o desafio de ${activeChallenge.name}! ${playerName ? `Muito bem, ${playerName}! ` : ''}`
+          : `${playerGreeting}${closingMessage} `;
+        $('overlayText').textContent = `${resultMessage}Você fez ${score} ${score === 1 ? 'acerto' : 'acertos'}. Veja a soma da última rodada:`;
         const sign = currentNumber < 0 ? '−' : '+';
         $('finalEquation').textContent = `${total} ${sign} ${Math.abs(currentNumber)} = ${finalTotal}`;
         $('finalEquation').classList.add('visible');
         updateOverlayBest();
         startBtn.textContent = 'JOGAR NOVAMENTE';
         shareBtn.classList.remove('hidden');
+        shareForm.hidden = true;
         overlay.classList.remove('hidden');
         app.classList.remove('playing');
         setFeedback(brokeRecord ? 'NOVO RECORDE! Você foi incrível! 🏆' : 'Tente mais uma vez. Você consegue!', 'bad');
       }
 
-      async function shareResult() {
-        const gameUrl = 'https://josuesantos.github.io/matematic.html';
-        const scoreText = `🧠 Fiz ${score} ${score === 1 ? 'acerto' : 'acertos'} no Matematic! Você consegue superar minha pontuação?`;
+      function encodeChallenge(challenge) {
+        const bytes = new TextEncoder().encode(JSON.stringify(challenge));
+        const binary = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+        return btoa(binary);
+      }
+
+      async function shareResult(name) {
+        const gameUrl = new URL(window.location.href);
+        gameUrl.search = '';
+        gameUrl.hash = '';
+        gameUrl.searchParams.set('desafio', encodeChallenge({ name, score }));
+        const victoryMessage = activeChallenge && wonChallenge
+          ? ` Consegui vencer o desafio de ${activeChallenge.name}!`
+          : '';
+        const scoreText = `\u{1F9E0} Fiz ${score} ${score === 1 ? 'acerto' : 'acertos'} no Matematic!${victoryMessage} Você consegue superar minha pontuação?`;
         const shareData = {
           title: 'Meu resultado no Matematic',
           text: scoreText,
-          url: gameUrl
+          url: gameUrl.toString()
         };
 
         if (navigator.share) {
           try {
             await navigator.share(shareData);
+            shareForm.hidden = true;
+            shareBtn.classList.remove('hidden');
           } catch (error) {
-            // O usuário pode simplesmente cancelar o compartilhamento.
             if (error.name !== 'AbortError') {
-              window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\\n' + gameUrl), '_blank', 'noopener');
+              window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\n' + gameUrl), '_blank', 'noopener');
+              shareForm.hidden = true;
+              shareBtn.classList.remove('hidden');
             }
           }
         } else {
-          // Fallback para navegadores sem suporte à API de compartilhamento.
-          window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\\n' + gameUrl), '_blank', 'noopener');
+          window.open('https://wa.me/?text=' + encodeURIComponent(scoreText + '\n' + gameUrl), '_blank', 'noopener');
+          shareForm.hidden = true;
+          shareBtn.classList.remove('hidden');
         }
+      }
+
+      function configureIncomingChallenge() {
+        if (!incomingChallenge) return;
+        activeChallenge = incomingChallenge;
+        if (best >= incomingChallenge.score) {
+          challengeDecisionPending = true;
+          $('overlayEmoji').textContent = '🤔';
+          $('overlayTitle').textContent = 'Um desafio para você!';
+          $('overlayText').textContent =
+            `${incomingChallenge.name} fez ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}. Seu recorde é ${best}. Deseja aceitar o desafio ou manter seu recorde?`;
+          startBtn.textContent = 'ACEITAR DESAFIO';
+          keepRecordBtn.classList.remove('hidden');
+          updateOverlayBest();
+          return;
+        }
+
+        saveBest(incomingChallenge.score, `Desafio de ${incomingChallenge.name}`);
+        $('overlayTitle').textContent = 'Desafio recebido!';
+        $('overlayText').textContent =
+          `Seu recorde agora é o desafio de ${incomingChallenge.name}, com ${incomingChallenge.score} ${incomingChallenge.score === 1 ? 'acerto' : 'acertos'}. Supere essa pontuação!`;
+        updateOverlayBest();
       }
 
       function appendKey(key) {
@@ -507,8 +619,49 @@
       );
       maticBtn.addEventListener('click', submitAnswer);
       clearBtn.addEventListener('click', () => { typed = ''; updateAnswer(); setFeedback('Resposta apagada.'); });
-      startBtn.addEventListener('click', startGame);
-      shareBtn.addEventListener('click', shareResult);
+      startBtn.addEventListener('click', () => {
+        challengeDecisionPending = false;
+        keepRecordBtn.classList.add('hidden');
+        startGame();
+      });
+      keepRecordBtn.addEventListener('click', () => {
+        challengeDecisionPending = false;
+        activeChallenge = null;
+        incomingChallenge = null;
+        keepRecordBtn.classList.add('hidden');
+        $('overlayEmoji').textContent = '🧠✨';
+        $('overlayTitle').textContent = 'Vamos jogar?';
+        $('overlayText').textContent = 'Um número vai cair. Some-o ao seu total e digite o resultado antes que ele chegue ao chão!';
+        startBtn.textContent = 'INICIAR';
+        updateOverlayBest();
+      });
+      shareBtn.addEventListener('click', () => {
+        playerNameInput.value = playerName;
+        shareForm.hidden = false;
+        shareBtn.classList.add('hidden');
+        playerNameInput.focus();
+      });
+      $('cancelShareBtn').addEventListener('click', () => {
+        shareForm.hidden = true;
+        shareBtn.classList.remove('hidden');
+      });
+      shareForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = playerNameInput.value.trim();
+        playerNameInput.setCustomValidity(name ? '' : 'Digite seu nome.');
+        if (!name) {
+          playerNameInput.reportValidity();
+          return;
+        }
+        playerName = name;
+        localStorage.setItem(PLAYER_NAME_KEY, playerName);
+        if (bestOwner && !bestOwner.startsWith('Desafio de ')) {
+          bestOwner = playerName;
+          localStorage.setItem(RECORD_OWNER_KEY, bestOwner);
+          updateBestDisplay();
+        }
+        shareResult(playerName);
+      });
       document.addEventListener('keydown', (event) => {
         if (event.key >= '0' && event.key <= '9') appendKey(event.key);
         else if (event.key === '-') appendKey('sign');
@@ -517,6 +670,7 @@
         else if (event.key === 'Escape') { typed = ''; updateAnswer(); }
       });
       setControls(false);
+      configureIncomingChallenge();
     })();
   </script>
 </body>
