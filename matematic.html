@@ -109,7 +109,7 @@
     .overlay-best {
       display: inline-block; margin: 4px 0 14px; padding: 7px 13px;
       border-radius: 999px; color: var(--yellow); background: #ffffff12;
-      border: 1px solid #ffffff20; font-size: .82rem; font-weight: 850;
+      border: 1px solid #ffffff20; font-size: .82rem; font-weight: 850; white-space: pre-line;
     }
     .overlay-card.record-breaking {
       border-color: #ffd45eaa;
@@ -395,9 +395,9 @@
       const updateOverlayBest = () => {
         const record = `🏆 Recorde pessoal: ${personalBest} ${personalBest === 1 ? 'acerto' : 'acertos'}`;
         const challenge = activeChallenge
-          ? ` · Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
+          ? `Desafio de ${activeChallenge.name}: ${activeChallenge.score} ${activeChallenge.score === 1 ? 'acerto' : 'acertos'}`
           : '';
-        $('overlayBest').textContent = record + challenge;
+        $('overlayBest').textContent = record + (challenge ? `\n${challenge}` : '');
       };
       updateBestDisplay();
       updateOverlayBest();
