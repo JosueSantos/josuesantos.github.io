@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>Painel editorial | Eco da Palavra</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#20302b;background:#f4f6f3;font-synthesis:none;--green:#315c4a;--green2:#244838;--muted:#6c7b73;--line:#e1e8e2;--paper:#fff;--soft:#edf3ee;--gold:#b38b49}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650;min-height:43px}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable=true]:focus-visible{outline:3px solid #a9c9b5;outline-offset:2px}.primary{background:var(--green);color:white}.primary:hover{background:var(--green2)}.secondary{background:#eaf0eb;color:#2d4939}.quiet{background:transparent;color:var(--green);border:1px solid var(--line)}.danger{background:#fff0ed;color:#963e31}.wrap{max-width:1180px;margin:auto;padding:24px 20px 60px}.brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:25px}.brandmark{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:24px}.brand h1{font:600 21px Georgia,serif;margin:0}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);font-weight:750}.login{max-width:520px;margin:8vh auto 0;text-align:center;padding:34px}.login .mark{margin:0 auto 17px;width:54px;height:54px;font-size:30px}.login h2{font:600 27px Georgia,serif;margin:10px 0}.login p{color:var(--muted);line-height:1.6}.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 7px 24px #173a2510}.status{display:none;margin:0 0 16px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.status.show{display:block}.status.info{background:#edf4fb;color:#315878}.status.success{background:#edf7ef;color:#285c36}.status.error{background:#fff0ee;color:#913c31}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 18px}.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font:600 29px Georgia,serif;margin-top:7px;color:var(--green)}.metric small{color:var(--muted);font-size:11px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:17px;align-items:start}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.sectionhead h2,.card h2{font:600 20px Georgia,serif;margin:0}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}.field{margin:0 0 15px}.field label{display:block;font-size:13px;font-weight:700;margin:0 0 7px;color:#35483d}.field input,.field textarea,.field select,.search{width:100%;border:1px solid #d5dfd7;border-radius:9px;background:#fff;padding:11px 12px;color:#20302b;font-size:15px}.field textarea{min-height:78px;resize:vertical;line-height:1.5}.help{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.45}.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#f5f8f5;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}.toolbar button{min-height:34px;padding:5px 10px;background:white;border:1px solid var(--line);font-size:13px}.editor{min-height:260px;padding:15px;border:1px solid #d5dfd7;border-radius:0 0 10px 10px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}.editor:empty:before{content:attr(data-placeholder);color:#9aa79f}.editor p{margin:0 0 13px}.editor h2{font:600 22px Georgia,serif}.editor ul,.editor ol{padding-left:25px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row .grow{flex:1}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.chip{font-size:12px;background:var(--soft);padding:6px 9px;border-radius:999px}.postlist{display:grid;gap:9px}.post{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px;align-items:center}.post strong{font-size:13px;display:block;line-height:1.4}.post small{font-size:11px;color:var(--muted)}.post button{min-height:34px;padding:6px 10px;font-size:12px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}.tabs button{background:#edf2ed;color:#4b5e52;padding:8px 12px;min-height:36px;font-size:13px}.tabs button.active{background:var(--green);color:white}.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button{flex:1}.imagebox{border:1px dashed #c7d4ca;padding:13px;border-radius:10px}.imagebox input{max-width:100%;font-size:13px}.imagebox img{max-width:100%;max-height:190px;object-fit:contain;display:none;margin-top:10px;border-radius:8px}.muted{color:var(--muted)}.hidden{display:none!important}.divider{border:0;border-top:1px solid var(--line);margin:18px 0}.sidecard{margin-bottom:15px}.empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}.tagrow{display:flex;gap:7px}.tagrow input{flex:1;min-width:0}.pill{font-size:11px;background:#edf4ee;color:#365a43;border-radius:999px;padding:5px 9px}.footer{font-size:11px;color:#87948b;text-align:center;margin-top:26px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wrap{padding:15px 12px 40px}.brand{align-items:flex-start}.brand h1{font-size:18px}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:25px}.card{padding:15px}.actions{flex-direction:column}.post{align-items:flex-start}.post button{flex-shrink:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div class="brandmark"><div class="mark" aria-hidden="true">e</div><div><h1>Eco da Palavra</h1><p>Painel editorial privado</p></div></div>
+    <span id="connection" class="pill hidden">Conectado</span>
+  </header>
+
+  <section id="login" class="card login">
+    <div class="mark" aria-hidden="true">e</div>
+    <div class="eyebrow">Área administrativa</div>
+    <h2>Seu espaço de publicação</h2>
+    <p>Entre com sua conta WordPress.com para gerenciar artigos, categorias, tags e imagens do Eco da Palavra.</p>
+    <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
+    <button id="loginBtn" class="primary" style="width:100%" type="button">Entrar com WordPress.com</button>
+    <p class="help" style="margin-top:13px">A autenticação acontece no WordPress.com. Sua senha não é solicitada nem armazenada neste painel.</p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div id="appStatus" class="status" role="status" aria-live="polite"></div>
+    <div class="sectionhead"><div><div class="eyebrow">Visão geral</div><h2>Resumo editorial</h2><p class="sub" id="welcome">Seu conteúdo em um só lugar.</p></div><button id="logoutBtn" class="quiet" type="button">Sair</button></div>
+    <div class="metrics">
+      <div class="metric"><span>Artigos publicados</span><strong id="countPublished">—</strong><small>Total no WordPress</small></div>
+      <div class="metric"><span>Rascunhos</span><strong id="countDraft">—</strong><small>Em preparação</small></div>
+      <div class="metric"><span>Agendados</span><strong id="countScheduled">—</strong><small>Publicação futura</small></div>
+      <div class="metric"><span>Publicados neste mês</span><strong id="countMonth">—</strong><small>Com base nas datas dos artigos</small></div>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <div class="tabs">
+          <button class="active" data-tab="editor" type="button">Novo artigo</button>
+          <button data-tab="library" type="button">Artigos</button>
+          <button data-tab="taxonomy" type="button">Categorias e tags</button>
+        </div>
+        <div id="editorPanel">
+          <div class="sectionhead"><div><h2 id="editorHeading">Escrever artigo</h2><p class="sub">Crie, edite, salve como rascunho ou publique.</p></div><span id="editBadge" class="pill hidden">Editando</span></div>
+          <input id="postId" type="hidden">
+          <div class="field"><label for="title">Título do artigo</label><input id="title" maxlength="300" placeholder="Digite um título claro e significativo"></div>
+          <div class="field"><label for="slug">Endereço (slug)</label><input id="slug" placeholder="gerado-a-partir-do-titulo"><p class="help">Pode ser ajustado antes de publicar.</p></div>
+          <div class="field"><label for="excerpt">Resumo / descrição do artigo</label><textarea id="excerpt" maxlength="500" placeholder="Apresente brevemente o conteúdo. O WordPress utilizará este resumo quando o tema/listagem o suportar."></textarea><p class="help"><span id="excerptCount">0</span>/500 caracteres. No plano gratuito, este campo será salvo como resumo (excerpt), não como metatag SEO personalizada.</p></div>
+          <div class="field"><label for="category">Categoria</label><select id="category"><option value="">Sem categoria</option></select></div>
+          <div class="field"><label>Tags</label><div class="tagrow"><input id="tagInput" placeholder="Digite uma tag"><button id="addTagBtn" class="quiet" type="button">Adicionar</button></div><div id="selectedTags" class="chips"></div><p class="help">Você pode selecionar tags existentes ou criar novas.</p></div>
+          <div class="field"><label>Imagem destacada</label><div class="imagebox"><input id="featured" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="imagePreview" alt="Prévia da imagem destacada"><p class="help">Imagem enviada à biblioteca de mídia do WordPress.com.</p></div><div class="field" style="margin-top:9px"><label for="imageAlt">Texto alternativo da imagem</label><input id="imageAlt" placeholder="Descreva a imagem para leitores de tela"></div></div>
+          <div class="field"><label>Conteúdo do artigo</label><div class="toolbar" aria-label="Ferramentas de formatação"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="formatBlock" data-value="h2">Título H2</button><button type="button" data-cmd="insertUnorderedList">Lista</button><button type="button" data-cmd="insertOrderedList">Lista numerada</button><button type="button" data-cmd="formatBlock" data-value="p">Parágrafo</button></div><div id="content" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo do artigo" aria-multiline="true" data-placeholder="Comece a escrever seu artigo..."></div><p class="help">Formatação básica. O HTML será limpo antes do envio ao WordPress.</p></div>
+          <div class="actions"><button id="resetBtn" class="quiet" type="button">Limpar</button><button id="draftBtn" class="secondary" type="button">Salvar rascunho</button><button id="publishBtn" class="primary" type="button">Publicar</button></div>
+        </div>
+        <div id="libraryPanel" class="hidden">
+          <div class="sectionhead"><div><h2>Seus artigos</h2><p class="sub">Pesquise e edite publicações existentes.</p></div><button id="refreshPosts" class="quiet" type="button">Atualizar</button></div>
+          <input id="postSearch" class="search" type="search" placeholder="Buscar por título...">
+          <div id="postsList" class="postlist" style="margin-top:12px"><div class="empty">Carregando artigos…</div></div>
+        </div>
+        <div id="taxonomyPanel" class="hidden">
+          <h2>Categorias e tags</h2><p class="sub">Consulte as taxonomias cadastradas no WordPress.</p>
+          <hr class="divider">
+          <strong style="font-size:13px">Categorias</strong><div id="categoryList" class="chips"></div>
+          <hr class="divider">
+          <strong style="font-size:13px">Tags</strong><div id="tagList" class="chips"></div>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card sidecard"><div class="eyebrow">Atividade</div><h2 style="margin-top:6px">Publicações recentes</h2><div id="recentList" class="postlist" style="margin-top:12px"><div class="empty">Carregando…</div></div></section>
+        <section class="card sidecard"><div class="eyebrow">Qualidade editorial</div><h2 style="margin-top:6px">Antes de publicar</h2><div id="quality" class="muted" style="font-size:13px;line-height:1.8;margin-top:10px">Preencha o título, resumo, categoria, imagem e conteúdo para conferir os itens.</div></section>
+        <section class="card"><div class="eyebrow">Estatísticas</div><h2 style="margin-top:6px">Visitas recentes</h2><strong id="views" style="display:block;font:600 29px Georgia,serif;color:var(--green);margin-top:12px">—</strong><p class="help" id="viewsNote">Disponibilidade conforme os dados liberados no WordPress.com gratuito.</p></section>
+      </aside>
+    </div>
+  </section>
+  <p class="footer">Painel administrativo independente do site público · Eco da Palavra</p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let categories = [], tags = [], selectedTags = new Map(), posts = [], busy = false;
+  const api = async (path, options = {}) => {
+    const response = await fetch("/api/wp?path=" + encodeURIComponent(path) + (path.includes("?") ? "" : ""), { credentials:"same-origin", cache:"no-store", ...options });
+    const text = await response.text(); let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { message:text }; }
+    if (!response.ok) throw new Error(data.message || data.error || "Falha ao consultar WordPress (HTTP " + response.status + ").");
+    return { data, total:Number(response.headers.get("X-WP-Total") || 0) };
+  };
+  const wp = async (path, options={}) => {
+    const [route, query=""] = path.split("?");
+    const response = await fetch("/api/wp?path=" + encodeURIComponent(route) + (query ? "&" + query : ""), {credentials:"same-origin",cache:"no-store",...options});
+    const text = await response.text(); let data={};
+    try { data=text?JSON.parse(text):{}; } catch { data={message:text}; }
+    if (!response.ok) throw new Error(data.message || data.error || "Erro na API WordPress ("+response.status+").");
+    return {data,total:Number(response.headers.get("X-WP-Total")||0)};
+  };
+  function status(el, message, kind="info") { el.className="status show "+kind; el.textContent=message; }
+  function clearStatus(el) { el.className="status"; el.textContent=""; }
+  function esc(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function setTab(tab) {
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+    ["editor","library","taxonomy"].forEach(name=>$(name+"Panel").classList.toggle("hidden",name!==tab));
+  }
+  async function checkSession() {
+    const r=await fetch("/api/auth/session",{cache:"no-store",credentials:"same-origin"});
+    const d=await r.json();
+    if(d.authenticated) { $("login").classList.add("hidden"); $("dashboard").classList.remove("hidden"); $("connection").classList.remove("hidden"); $("welcome").textContent="Conectado como "+(d.user.displayName||d.user.email); await loadAll(); }
+  }
+  async function loadAll() {
+    try { await Promise.all([loadDashboard(),loadTaxonomies(),loadPosts(),loadStats()]); }
+    catch(e) { status($("appStatus"),e.message,"error"); }
+  }
+  async function loadDashboard() {
+    const statuses=["publish","draft","future"];
+    const results=await Promise.all(statuses.map(s=>wp("posts?status="+s+"&per_page=1&_fields=id")));
+    $("countPublished").textContent=results[0].total;
+    $("countDraft").textContent=results[1].total;
+    $("countScheduled").textContent=results[2].total;
+    const month=new Date(); const start=new Date(month.getFullYear(),month.getMonth(),1).toISOString();
+    const monthPosts=await wp("posts?after="+encodeURIComponent(start)+"&status=publish&per_page=100&_fields=id,date");
+    $("countMonth").textContent=monthPosts.data.length;
+  }
+  async function loadTaxonomies() {
+    const [c,t]=await Promise.all([wp("categories?per_page=100&hide_empty=false"),wp("tags?per_page=100&hide_empty=false")]);
+    categories=c.data; tags=t.data;
+    $("category").innerHTML='<option value="">Sem categoria</option>'+categories.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+    $("categoryList").innerHTML=categories.length?categories.map(x=>'<span class="chip">'+esc(x.name)+' · '+x.count+'</span>').join(""):'<span class="muted">Nenhuma categoria encontrada.</span>';
+    $("tagList").innerHTML=tags.length?tags.map(x=>'<span class="chip">'+esc(x.name)+' · '+x.count+'</span>').join(""):'<span class="muted">Nenhuma tag encontrada.</span>';
+  }
+  async function loadPosts() {
+    const r=await wp("posts?status=any&per_page=50&orderby=date&order=desc&_fields=id,date,title,link,status,slug,excerpt,content,categories,tags,featured_media");
+    posts=r.data;
+    renderPosts();
+    $("recentList").innerHTML=posts.slice(0,5).map(postRow).join("")||'<div class="empty">Ainda não há publicações.</div>';
+  }
+  function postRow(p) {
+    const title=p.title?.rendered||"(Sem título)";
+    const date=p.date?new Date(p.date).toLocaleDateString("pt-BR"):"";
+    return '<div class="post"><div><strong>'+esc(title)+'</strong><small>'+esc(date)+' · '+esc(p.status)+'</small></div><button class="quiet" data-edit="'+p.id+'" type="button">Editar</button></div>';
+  }
+  function renderPosts() {
+    const term=$("postSearch").value.toLowerCase();
+    const filtered=posts.filter(p=>(p.title?.rendered||"").toLowerCase().includes(term));
+    $("postsList").innerHTML=filtered.map(postRow).join("")||'<div class="empty">Nenhum artigo encontrado.</div>';
+  }
+  async function loadStats() {
+    try {
+      const r=await wp("stats/summary?period=week");
+      const d=r.data;
+      const views=d.views??d.total_views??d.visitors??"—";
+      $("views").textContent=typeof views==="number"?views.toLocaleString("pt-BR"):views;
+      $("viewsNote").textContent="Resumo retornado pelo WordPress.com para o período semanal disponível.";
+    } catch {
+      $("views").textContent="—";
+      $("viewsNote").textContent="As estatísticas não foram disponibilizadas pela API nesta sessão.";
+    }
+  }
+  function addTag(id,name) { selectedTags.set(Number(id),name); renderSelectedTags(); }
+  function renderSelectedTags() {
+    $("selectedTags").innerHTML=[...selectedTags].map(([id,name])=>'<span class="chip">'+esc(name)+' <button type="button" data-remove-tag="'+id+'" aria-label="Remover '+esc(name)+'" style="min-height:0;padding:0 0 0 5px;background:none;color:inherit">×</button></span>').join("");
+  }
+  async function addTagFromInput() {
+    const name=$("tagInput").value.trim(); if(!name)return;
+    let tag=tags.find(t=>t.name.toLowerCase()===name.toLowerCase());
+    if(!tag) {
+      const result=await wp("tags",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name})});
+      tag=result.data; tags.push(tag);
+      $("tagList").insertAdjacentHTML("beforeend",'<span class="chip">'+esc(tag.name)+' · 0</span>');
+    }
+    addTag(tag.id,tag.name); $("tagInput").value="";
+  }
+  function sanitizeEditor() {
+    const source=$("content").cloneNode(true);
+    const allowed=new Set(["P","BR","STRONG","B","EM","I","H2","H3","UL","OL","LI","BLOCKQUOTE","A"]);
+    source.querySelectorAll("*").forEach(node=>{
+      if(!allowed.has(node.tagName)){node.replaceWith(...node.childNodes);return;}
+      [...node.attributes].forEach(attr=>{
+        if(node.tagName==="A"&&attr.name==="href") {
+          try { const u=new URL(attr.value,location.origin); if(!["http:","https:","mailto:"].includes(u.protocol))node.removeAttribute("href"); else node.setAttribute("href",u.href); } catch {node.removeAttribute("href");}
+        } else node.removeAttribute(attr.name);
+      });
+      if(node.tagName==="A"){node.setAttribute("rel","noopener noreferrer");}
+    });
+    return source.innerHTML.trim();
+  }
+  async function uploadFeatured() {
+    const file=$("featured").files[0]; if(!file)return 0;
+    if(file.size>12*1024*1024)throw new Error("A imagem deve ter no máximo 12 MB.");
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_")||"imagem";
+    const result=await wp("media",{method:"POST",headers:{"Content-Type":file.type,"Content-Disposition":'attachment; filename="'+safeName+'"'},body:file});
+    const media=result.data;
+    const alt=$("imageAlt").value.trim();
+    if(alt&&media.id) await wp("media/"+media.id,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({alt_text:alt})});
+    return media.id;
+  }
+  async function savePost(postStatus) {
+    if(busy)return;
+    const title=$("title").value.trim(), content=sanitizeEditor();
+    if(!title) return status($("appStatus"),"Informe o título do artigo.","error");
+    if(!content.replace(/<[^>]*>/g,"").trim()) return status($("appStatus"),"Escreva o conteúdo do artigo.","error");
+    busy=true; ["draftBtn","publishBtn","resetBtn"].forEach(id=>$(id).disabled=true);
+    try {
+      const payload={title,content,status:postStatus,excerpt:$("excerpt").value.trim()};
+      if($("slug").value.trim())payload.slug=$("slug").value.trim();
+      if($("category").value)payload.categories=[Number($("category").value)];
+      if(selectedTags.size)payload.tags=[...selectedTags.keys()];
+      const media=await uploadFeatured(); if(media)payload.featured_media=media;
+      const id=$("postId").value;
+      const path=id?"posts/"+id:"posts";
+      const result=await wp(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      status($("appStatus"),postStatus==="publish"?"Artigo publicado com sucesso.":"Rascunho salvo com sucesso.","success");
+      resetEditor(); await Promise.all([loadDashboard(),loadPosts()]);
+      if(result.data.link) { const a=document.createElement("a"); a.href=result.data.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir artigo publicado";a.style.display="inline-block";a.style.marginTop="8px";$("appStatus").append(document.createElement("br"),a); }
+    } catch(e) { status($("appStatus"),e.message,"error"); }
+    finally {busy=false;["draftBtn","publishBtn","resetBtn"].forEach(id=>$(id).disabled=false);}
+  }
+  function resetEditor() {
+    $("postId").value=""; $("title").value=""; $("slug").value=""; $("excerpt").value=""; $("content").innerHTML="";
+    $("category").value=""; $("featured").value=""; $("imagePreview").style.display="none"; $("imagePreview").removeAttribute("src");$("imageAlt").value="";
+    selectedTags.clear();renderSelectedTags();$("excerptCount").textContent="0";$("editorHeading").textContent="Escrever artigo";$("editBadge").classList.add("hidden");
+  }
+  async function editPost(id) {
+    const p=posts.find(x=>x.id===Number(id)); if(!p)return;
+    $("postId").value=p.id;$("title").value=p.title?.rendered||"";$("slug").value=p.slug||"";
+    $("excerpt").value=(p.excerpt?.rendered||"").replace(/<[^>]*>/g,"");
+    $("content").innerHTML=p.content?.rendered||"";
+    $("category").value=p.categories?.[0]||"";
+    selectedTags.clear();(p.tags||[]).forEach(id=>{const t=tags.find(x=>x.id===id);if(t)addTag(t.id,t.name);});
+    $("editorHeading").textContent="Editar artigo";$("editBadge").classList.remove("hidden");$("excerptCount").textContent=$("excerpt").value.length;
+    setTab("editor");window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function qualityCheck() {
+    const checks=[["Título",$("title").value.trim()],["Resumo",$("excerpt").value.trim()],["Categoria",$("category").value],["Imagem destacada",$("featured").files.length||$("imagePreview").src],["Conteúdo",sanitizeEditor().replace(/<[^>]*>/g,"").trim()]];
+    $("quality").innerHTML=checks.map(([name,ok])=>'<div>'+(ok?'✓':'○')+' '+esc(name)+'</div>').join("");
+  }
+
+  $("loginBtn").addEventListener("click",()=>location.href="/api/auth/login");
+  $("logoutBtn").addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});location.reload();});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+  $("addTagBtn").addEventListener("click",()=>addTagFromInput().catch(e=>status($("appStatus"),e.message,"error")));
+  $("tagInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addTagFromInput().catch(err=>status($("appStatus"),err.message,"error"));}});
+  $("selectedTags").addEventListener("click",e=>{const b=e.target.closest("[data-remove-tag]");if(b){selectedTags.delete(Number(b.dataset.removeTag));renderSelectedTags();}});
+  $("postsList").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)editPost(b.dataset.edit);});
+  $("recentList").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)editPost(b.dataset.edit);});
+  $("postSearch").addEventListener("input",renderPosts);
+  $("refreshPosts").addEventListener("click",()=>loadPosts().catch(e=>status($("appStatus"),e.message,"error")));
+  $("draftBtn").addEventListener("click",()=>savePost("draft"));
+  $("publishBtn").addEventListener("click",()=>savePost("publish"));
+  $("resetBtn").addEventListener("click",resetEditor);
+  $("excerpt").addEventListener("input",()=>{$("excerptCount").textContent=$("excerpt").value.length;qualityCheck();});
+  ["title","category","featured","content"].forEach(id=>$(id).addEventListener("input",qualityCheck));
+  $("featured").addEventListener("change",()=>{const f=$("featured").files[0];if(!f)return;const u=URL.createObjectURL(f);$("imagePreview").src=u;$("imagePreview").style.display="block";qualityCheck();});
+  document.querySelectorAll("[data-cmd]").forEach(b=>{b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{$("content").focus();document.execCommand(b.dataset.cmd,false,b.dataset.value||null);$("content").focus();qualityCheck();});});
+  checkSession().catch(e=>status($("loginStatus"),"Não foi possível verificar a sessão. "+e.message,"error"));
+})();
+</script>
+</body>
+</html>
