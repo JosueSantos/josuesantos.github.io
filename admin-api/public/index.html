@@ -178,20 +178,21 @@
     }
     addTag(tag.id,tag.name); $("tagInput").value="";
   }
-  function sanitizeEditor() {
-    const source=$("content").cloneNode(true);
+  function cleanHtml(markup) {
+    const parsed=new DOMParser().parseFromString(markup,"text/html");
     const allowed=new Set(["P","BR","STRONG","B","EM","I","H2","H3","UL","OL","LI","BLOCKQUOTE","A"]);
-    source.querySelectorAll("*").forEach(node=>{
+    parsed.body.querySelectorAll("*").forEach(node=>{
       if(!allowed.has(node.tagName)){node.replaceWith(...node.childNodes);return;}
       [...node.attributes].forEach(attr=>{
         if(node.tagName==="A"&&attr.name==="href") {
           try { const u=new URL(attr.value,location.origin); if(!["http:","https:","mailto:"].includes(u.protocol))node.removeAttribute("href"); else node.setAttribute("href",u.href); } catch {node.removeAttribute("href");}
         } else node.removeAttribute(attr.name);
       });
-      if(node.tagName==="A"){node.setAttribute("rel","noopener noreferrer");}
+      if(node.tagName==="A")node.setAttribute("rel","noopener noreferrer");
     });
-    return source.innerHTML.trim();
+    return parsed.body.innerHTML.trim();
   }
+  function sanitizeEditor() { return cleanHtml($("content").innerHTML); }
   async function uploadFeatured() {
     const file=$("featured").files[0]; if(!file)return 0;
     if(file.size>12*1024*1024)throw new Error("A imagem deve ter no máximo 12 MB.");
@@ -232,7 +233,7 @@
     const p=posts.find(x=>x.id===Number(id)); if(!p)return;
     $("postId").value=p.id;$("title").value=p.title?.rendered||"";$("slug").value=p.slug||"";
     $("excerpt").value=(p.excerpt?.rendered||"").replace(/<[^>]*>/g,"");
-    $("content").innerHTML=p.content?.rendered||"";
+    $("content").innerHTML=cleanHtml(p.content?.rendered||"");
     $("category").value=p.categories?.[0]||"";
     selectedTags.clear();(p.tags||[]).forEach(id=>{const t=tags.find(x=>x.id===id);if(t)addTag(t.id,t.name);});
     $("editorHeading").textContent="Editar artigo";$("editBadge").classList.remove("hidden");$("excerptCount").textContent=$("excerpt").value.length;
