@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
     const code = query.get("code");
     if (!code) throw new Error("O WordPress.com não retornou o código de autorização.");
 
-    const base = requiredEnv("ADMIN_BASE_URL").replace(/\\/$/, "");
+    const base = requiredEnv("ADMIN_BASE_URL").replace(/\/$/, "");
     const redirectUri = base + "/api/auth/callback";
     const form = new URLSearchParams({
       client_id: requiredEnv("WP_CLIENT_ID"),
