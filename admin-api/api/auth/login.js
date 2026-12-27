@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { requiredEnv, cookie, STATE_COOKIE, setNoStore, siteDomain } = require("../_lib/security");
+const { requiredEnv, cookie, STATE_COOKIE, setNoStore, siteDomain } = require("../../lib/security");
 
 module.exports = function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();
