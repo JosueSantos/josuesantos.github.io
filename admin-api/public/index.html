@@ -126,8 +126,8 @@
     $("countDraft").textContent=results[1].total;
     $("countScheduled").textContent=results[2].total;
     const month=new Date(); const start=new Date(month.getFullYear(),month.getMonth(),1).toISOString();
-    const monthPosts=await wp("posts?after="+encodeURIComponent(start)+"&status=publish&per_page=100&_fields=id,date");
-    $("countMonth").textContent=monthPosts.data.length;
+    const monthPosts=await wp("posts?after="+encodeURIComponent(start)+"&status=publish&per_page=1&_fields=id,date");
+    $("countMonth").textContent=monthPosts.total;
   }
   async function loadTaxonomies() {
     const [c,t]=await Promise.all([wp("categories?per_page=100&hide_empty=false"),wp("tags?per_page=100&hide_empty=false")]);
