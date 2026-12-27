@@ -1,6 +1,6 @@
 "use strict";
 
-const { clearCookie, sendJson, assertSameOrigin } = require("../_lib/security");
+const { clearCookie, sendJson, assertSameOrigin } = require("../../lib/security");
 
 module.exports = function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
