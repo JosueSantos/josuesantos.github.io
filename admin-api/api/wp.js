@@ -1,6 +1,6 @@
 "use strict";
 
-const { getSession, siteDomain, sendJson, assertSameOrigin } = require("./_lib/security");
+const { getSession, siteDomain, sendJson, assertSameOrigin } = require("../lib/security");
 
 module.exports.config = { api: { bodyParser: false } };
 
