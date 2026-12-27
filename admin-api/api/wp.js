@@ -1,6 +1,6 @@
 "use strict";
 
-const { getSession, requiredEnv, siteDomain, sendJson } = require("./_lib/security");
+const { getSession, requiredEnv, siteDomain, sendJson, assertSameOrigin } = require("./_lib/security");
 
 module.exports.config = { api: { bodyParser: false } };
 
@@ -8,14 +8,14 @@ const SAFE_ROUTES = [
   /^posts(?:\\/\\d+)?$/,
   /^categories(?:\\/\\d+)?$/,
   /^tags(?:\\/\\d+)?$/,
-  /^media$/,
+  /^media(?:\\/\\d+)?$/,
   /^stats\\/summary$/
 ];
 
 function allowed(path, method) {
   if (!SAFE_ROUTES.some(rule => rule.test(path))) return false;
   if (path.startsWith("stats/")) return method === "GET";
-  if (path === "media") return method === "POST" || method === "GET";
+  if (path === "media" || path.startsWith("media/")) return method === "POST" || method === "GET";
   if (method === "GET" || method === "POST") return true;
   return false;
 }
@@ -28,6 +28,7 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   if (!["GET", "POST"].includes(req.method)) return res.status(405).end();
+  try { assertSameOrigin(req); } catch { return sendJson(res, 403, { error: "Origem não autorizada." }); }
   const session = getSession(req);
   if (!session) return sendJson(res, 401, { error: "Sessão expirada. Entre novamente com WordPress.com." });
 
@@ -56,7 +57,10 @@ module.exports = async function handler(req, res) {
       options.body = body;
     }
 
-    const upstream = await fetch(endpoint + (query.search || ""), options);
+    const forwarded = new URLSearchParams(query.searchParams);
+    forwarded.delete("path");
+    const queryString = forwarded.toString();
+    const upstream = await fetch(endpoint + (queryString ? "?" + queryString : ""), options);
     const text = await upstream.text();
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", upstream.headers.get("content-type") || "application/json; charset=utf-8");
