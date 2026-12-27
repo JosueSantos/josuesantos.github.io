@@ -7,6 +7,6 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "node --check api/auth/login.js && node --check api/auth/callback.js && node --check api/auth/session.js && node --check api/auth/logout.js && node --check api/wp.js && node --check lib/security.js"
+    "check": "node --check api/auth/login.js && node --check api/auth/callback.js && node --check api/auth/session.js && node --check api/auth/logout.js && node --check api/wp.js && node --check lib/security.js && node scripts/check-html.js"
   }
 }
