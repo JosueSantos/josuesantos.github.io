@@ -1,23 +1,22 @@
 "use strict";
 
-const { getSession, requiredEnv, siteDomain, sendJson, assertSameOrigin } = require("./_lib/security");
+const { getSession, siteDomain, sendJson, assertSameOrigin } = require("./_lib/security");
 
 module.exports.config = { api: { bodyParser: false } };
 
 const SAFE_ROUTES = [
-  /^posts(?:\\/\\d+)?$/,
-  /^categories(?:\\/\\d+)?$/,
-  /^tags(?:\\/\\d+)?$/,
-  /^media(?:\\/\\d+)?$/,
-  /^stats\\/summary$/
+  /^posts(?:\/\d+)?$/,
+  /^categories(?:\/\d+)?$/,
+  /^tags(?:\/\d+)?$/,
+  /^media(?:\/\d+)?$/,
+  /^stats\/summary$/
 ];
 
 function allowed(path, method) {
   if (!SAFE_ROUTES.some(rule => rule.test(path))) return false;
   if (path.startsWith("stats/")) return method === "GET";
   if (path === "media" || path.startsWith("media/")) return method === "POST" || method === "GET";
-  if (method === "GET" || method === "POST") return true;
-  return false;
+  return method === "GET" || method === "POST";
 }
 
 async function readBody(req) {
@@ -33,23 +32,20 @@ module.exports = async function handler(req, res) {
   if (!session) return sendJson(res, 401, { error: "Sessão expirada. Entre novamente com WordPress.com." });
 
   const query = new URL(req.url, "https://admin.invalid");
-  const path = (query.searchParams.get("path") || "").replace(/^\\/+|\\/+$/g, "");
+  const path = (query.searchParams.get("path") || "").replace(/^\/+|\/+$/g, "");
   if (!path || path.includes("..") || !allowed(path, req.method)) {
     return sendJson(res, 400, { error: "Operação não permitida pela API administrativa." });
   }
 
   const site = encodeURIComponent(siteDomain());
-  const isStats = path.startsWith("stats/");
-  const endpoint = isStats
+  const endpoint = path.startsWith("stats/")
     ? `https://public-api.wordpress.com/rest/v1.4/sites/${site}/${path}`
     : `https://public-api.wordpress.com/wp/v2/sites/${site}/${path}`;
 
   try {
     const headers = { Authorization: "Bearer " + session.token };
-    const contentType = req.headers["content-type"];
-    if (contentType) headers["Content-Type"] = contentType;
+    if (req.headers["content-type"]) headers["Content-Type"] = req.headers["content-type"];
     if (req.headers["content-disposition"]) headers["Content-Disposition"] = req.headers["content-disposition"];
-
     const options = { method: req.method, headers };
     if (req.method === "POST") {
       const body = await readBody(req);
