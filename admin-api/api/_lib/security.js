@@ -111,8 +111,9 @@ function siteDomain() {
 
 function assertSameOrigin(req) {
   const origin = req.headers.origin;
+  const fetchSite = req.headers["sec-fetch-site"];
   const expected = new URL(requiredEnv("ADMIN_BASE_URL")).origin;
-  if (!origin || origin !== expected) throw new Error("Origem não autorizada.");
+  if (fetchSite === "cross-site" || (origin && origin !== expected)) throw new Error("Origem não autorizada.");
 }
 
 function allowedUser(user) {
