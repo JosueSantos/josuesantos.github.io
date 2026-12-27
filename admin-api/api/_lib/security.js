@@ -101,7 +101,18 @@ function safeEqual(a, b) {
 }
 
 function siteDomain() {
-  return requiredEnv("WP_SITE_DOMAIN").toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+  const raw = requiredEnv("WP_SITE_DOMAIN").trim();
+  const parsed = new URL(raw.includes("://") ? raw : "https://" + raw);
+  if (parsed.protocol !== "https:" || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    throw new Error("WP_SITE_DOMAIN deve conter apenas o domínio HTTPS do site WordPress.");
+  }
+  return parsed.hostname.toLowerCase();
+}
+
+function assertSameOrigin(req) {
+  const origin = req.headers.origin;
+  const expected = new URL(requiredEnv("ADMIN_BASE_URL")).origin;
+  if (!origin || origin !== expected) throw new Error("Origem não autorizada.");
 }
 
 function allowedUser(user) {
@@ -112,5 +123,5 @@ function allowedUser(user) {
 module.exports = {
   COOKIE_NAME, STATE_COOKIE, SESSION_TTL_SECONDS,
   requiredEnv, seal, unseal, parseCookies, cookie, clearCookie,
-  sendJson, setNoStore, getSession, createSession, safeEqual, siteDomain, allowedUser
+  sendJson, setNoStore, getSession, createSession, safeEqual, siteDomain, allowedUser, assertSameOrigin
 };
