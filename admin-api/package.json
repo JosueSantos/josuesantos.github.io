@@ -2,6 +2,11 @@
   "name": "eco-da-palavra-admin",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check api/auth/login.js && node --check api/auth/callback.js && node --check api/auth/session.js && node --check api/auth/logout.js && node --check api/wp.js && node --check api/_lib/security.js"
+  }
 }
