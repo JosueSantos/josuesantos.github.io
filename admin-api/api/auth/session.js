@@ -1,6 +1,6 @@
 "use strict";
 
-const { getSession, sendJson } = require("../_lib/security");
+const { getSession, sendJson } = require("../../lib/security");
 
 module.exports = function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();
