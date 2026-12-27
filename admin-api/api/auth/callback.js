@@ -3,7 +3,7 @@
 const {
   requiredEnv, parseCookies, clearCookie, cookie, STATE_COOKIE,
   createSession, allowedUser, sendJson, setNoStore, safeEqual
-} = require("../_lib/security");
+} = require("../../lib/security");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();
