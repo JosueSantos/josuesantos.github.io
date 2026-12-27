@@ -2,7 +2,7 @@
 
 const {
   requiredEnv, parseCookies, clearCookie, cookie, STATE_COOKIE,
-  createSession, allowedUser, sendJson, setNoStore
+  createSession, allowedUser, sendJson, setNoStore, safeEqual
 } = require("../_lib/security");
 
 module.exports = async function handler(req, res) {
@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   const state = query.get("state");
   const expected = parseCookies(req)[STATE_COOKIE];
 
-  if (!state || !expected || state !== expected) {
+  if (!state || !expected || !safeEqual(state, expected)) {
     res.setHeader("Set-Cookie", clearCookie(STATE_COOKIE));
     return sendJson(res, 400, { error: "A autorização expirou ou não pôde ser validada. Tente novamente." });
   }
