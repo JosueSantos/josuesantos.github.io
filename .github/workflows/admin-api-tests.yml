@@ -1,0 +1,25 @@
+name: Admin API tests
+
+on:
+  pull_request:
+    paths:
+      - "admin-api/**"
+      - ".github/workflows/admin-api-tests.yml"
+  push:
+    branches: [master]
+    paths:
+      - "admin-api/**"
+      - ".github/workflows/admin-api-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
