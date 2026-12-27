@@ -7,7 +7,7 @@ module.exports = function handler(req, res) {
   if (req.method !== "GET") return res.status(405).end();
   try {
     const state = crypto.randomBytes(32).toString("base64url");
-    const base = requiredEnv("ADMIN_BASE_URL").replace(/\\/$/, "");
+    const base = requiredEnv("ADMIN_BASE_URL").replace(/\/$/, "");
     const redirectUri = base + "/api/auth/callback";
     const params = new URLSearchParams({
       client_id: requiredEnv("WP_CLIENT_ID"),
